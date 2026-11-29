@@ -1,9 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { BehaviorSubject, forkJoin } from 'rxjs';
 import { Router } from '@angular/router';
 import { ProdukService } from '../../services/produk.service';
 import { TransaksiService } from '../../services/transaksi.service';
 import { Produk } from '../../models/produk.model';
 import { AnimationController } from '@ionic/angular/lazy';
+
+interface DashboardState {
+  memuat: boolean;
+  pesanError: string;
+  jumlahProduk: number;
+  totalHariIni: number;
+  terlaris: Produk | null;
+}
 
 @Component({
   selector: 'app-dashboard',
@@ -11,10 +20,15 @@ import { AnimationController } from '@ionic/angular/lazy';
   styleUrls: ['./dashboard.page.scss'],
   standalone: false,
 })
-export class DashboardPage implements OnInit {
-  jumlahProduk = 0;
-  totalHariIni = 0;
-  terlaris: Produk | null = null;
+export class DashboardPage {
+  // Aplikasi tanpa zone.js: state dikirim lewat BehaviorSubject + async pipe
+  state$ = new BehaviorSubject<DashboardState>({
+    memuat: true,
+    pesanError: '',
+    jumlahProduk: 0,
+    totalHariIni: 0,
+    terlaris: null,
+  });
 
   constructor(
     private produkService: ProdukService,
@@ -23,27 +37,44 @@ export class DashboardPage implements OnInit {
     private animationCtrl: AnimationController,
   ) {}
 
-  ngOnInit() {
+  ionViewDidEnter() {
     this.muatRingkasan();
-  }
-
-  ionViewWillEnter() {
-    this.muatRingkasan();
+    this.animasiMasuk();
   }
 
   muatRingkasan(): void {
-    this.jumlahProduk = this.produkService.getJumlahProduk();
-    this.totalHariIni = this.transaksiService.getTotalHariIni();
-    this.terlaris = this.transaksiService.getProdukTerlaris();
-    this.animasiTerlaris();
+    this.state$.next({ ...this.state$.value, memuat: true, pesanError: '' });
+
+    forkJoin({
+      produk: this.produkService.getAll(),
+      transaksi: this.transaksiService.getAll(),
+    }).subscribe({
+      next: ({ produk, transaksi }) => {
+        const item = this.transaksiService.cariTerlaris(transaksi);
+        this.state$.next({
+          memuat: false,
+          pesanError: '',
+          jumlahProduk: produk.length,
+          totalHariIni: this.transaksiService.hitungTotalHariIni(transaksi),
+          terlaris: item
+            ? (produk.find((p) => Number(p.id) === Number(item.produkId)) ?? null)
+            : null,
+        });
+        setTimeout(() => this.animasiTerlaris());
+      },
+      error: () => {
+        this.state$.next({
+          ...this.state$.value,
+          memuat: false,
+          pesanError:
+            'Gagal memuat data dashboard. Pastikan server API (npm run api) menyala, lalu coba lagi.',
+        });
+      },
+    });
   }
 
   bukaDetail(produkId: number): void {
     this.router.navigate(['/detail-produk', produkId]);
-  }
-
-  ionViewDidEnter() {
-    this.animasiMasuk();
   }
 
   animasiMasuk(): void {
