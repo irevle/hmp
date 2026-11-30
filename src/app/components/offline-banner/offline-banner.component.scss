@@ -1,0 +1,10 @@
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: var(--ion-color-warning);
+  color: var(--ion-color-warning-contrast);
+}

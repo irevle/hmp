@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AlertController } from '@ionic/angular/lazy';
 import { SyncService } from './services/sync.service';
+import { PreferenceService } from './services/preference.service';
 
 @Component({
   selector: 'app-root',
@@ -9,11 +10,10 @@ import { SyncService } from './services/sync.service';
   standalone: false,
 })
 export class AppComponent implements OnInit {
-  constructor(private alertCtrl: AlertController, private sync: SyncService) {}
+  constructor(private alertCtrl: AlertController, private sync: SyncService, private preferensi: PreferenceService,) {}
 
   ngOnInit() {
-    const gelap = localStorage.getItem('simobile-dark') === 'true';
-    document.documentElement.classList.toggle('ion-palette-dark', gelap);
+  this.preferensi.terapkanTema();
   }
   async logout(): Promise<void> {
     const alert = await this.alertCtrl.create({

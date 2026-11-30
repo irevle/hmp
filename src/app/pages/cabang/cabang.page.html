@@ -1,0 +1,16 @@
+<app-custom-header title="Cabang"></app-custom-header>
+
+<ion-content [scrollY]="false">
+  <ng-container *ngIf="state$ | async as s">
+    <div class="status" *ngIf="s.loading">
+      <ion-spinner></ion-spinner>
+      <p>Memuat cabang...</p>
+    </div>
+    <div class="status" *ngIf="s.error">
+      <p>{{ s.error }}</p>
+      <ion-button (click)="ionViewDidEnter()">Coba lagi</ion-button>
+    </div>
+  </ng-container>
+
+  <div id="map"></div>
+</ion-content>

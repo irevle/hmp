@@ -1,0 +1,4 @@
+<div class="offline-banner" *ngIf="(online$ | async) === false" role="status">
+  <ion-icon name="cloud-offline-outline"></ion-icon>
+  <span>Mode Offline. Data terakhir mungkin belum terbarui.</span>
+</div>

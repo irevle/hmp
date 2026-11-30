@@ -3,13 +3,15 @@ import { IonicModule } from '@ionic/angular/lazy';
 
 import { CustomHeaderComponent } from './custom-header.component';
 
+import { OfflineBannerComponent } from '../offline-banner/offline-banner.component';
+
 describe('CustomHeaderComponent', () => {
   let component: CustomHeaderComponent;
   let fixture: ComponentFixture<CustomHeaderComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CustomHeaderComponent],
+      declarations: [CustomHeaderComponent, OfflineBannerComponent],
       imports: [IonicModule.forRoot()],
     });
 

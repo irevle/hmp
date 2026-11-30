@@ -60,9 +60,8 @@ const routes: Routes = [
           import('../tentang/tentang.module').then((m) => m.TentangPageModule),
       },
       {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full',
+        path: 'cabang',
+        loadChildren: () => import('../cabang/cabang.module').then((m) => m.CabangPageModule),
       },
     ],
   },

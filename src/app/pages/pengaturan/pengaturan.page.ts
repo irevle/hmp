@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { PreferenceService } from '../../services/preference.service';
 
 @Component({
   selector: 'app-pengaturan',
@@ -9,20 +10,14 @@ import { Component, OnInit } from '@angular/core';
 export class PengaturanPage implements OnInit {
   darkMode = false;
 
-  constructor() { }
+  constructor(private preferensi: PreferenceService) { }
 
   ngOnInit() {
-    this.darkMode = localStorage.getItem('simobile-dark') === 'true';
-    this.terapkanMode();
+    this.darkMode = this.preferensi.gelap;
   }
 
   toggleDarkMode(): void {
     this.darkMode = !this.darkMode;
-    localStorage.setItem('simobile-dark', String(this.darkMode));
-    this.terapkanMode();
-  }
-
-  private terapkanMode(): void {
-    document.documentElement.classList.toggle('ion-palette-dark', this.darkMode);
+    this.preferensi.setGelap(this.darkMode);
   }
 }
