@@ -41,6 +41,34 @@
       </ion-item>
     </ion-list>
 
+    <!-- data pelanggan: dikirim sebagai nested JSON ke API -->
+    <form [formGroup]="pelangganForm" class="pelanggan-form">
+      <h2 class="judul">Data Pelanggan</h2>
+
+      <ion-item>
+        <ion-label position="stacked">Nama Pelanggan *</ion-label>
+        <ion-input formControlName="nama" placeholder="Nama penerima"></ion-input>
+      </ion-item>
+      <ion-note color="danger"
+        *ngIf="(pelangganForm.get('nama')?.touched || isSubmitted) && pelangganForm.get('nama')?.hasError('required')">
+        Nama pelanggan wajib diisi.
+      </ion-note>
+
+      <ion-item>
+        <ion-label position="stacked">Telepon (Opsional)</ion-label>
+        <ion-input type="tel" formControlName="telepon" placeholder="08xxxxxxxxxx"></ion-input>
+      </ion-item>
+      <ion-note color="danger"
+        *ngIf="(pelangganForm.get('telepon')?.touched || isSubmitted) && pelangganForm.get('telepon')?.hasError('pattern')">
+        Format telepon tidak valid (6-20 digit, boleh +, -, spasi).
+      </ion-note>
+
+      <ion-item>
+        <ion-label position="stacked">Alamat (Opsional)</ion-label>
+        <ion-input formControlName="alamat" placeholder="Alamat pengiriman"></ion-input>
+      </ion-item>
+    </form>
+
     <!-- total -->
     <div class="total-baris">
       <span>Total Belanja</span>

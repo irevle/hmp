@@ -32,6 +32,20 @@
   }
 }
 
+.pelanggan-form {
+  margin-top: 8px;
+
+  .judul {
+    margin: 16px 16px 8px;
+  }
+
+  ion-note {
+    display: block;
+    padding: 4px 16px 0;
+    font-size: 12px;
+  }
+}
+
 .total-baris {
   display: flex;
   justify-content: space-between;

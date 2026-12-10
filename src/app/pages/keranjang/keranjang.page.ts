@@ -1,10 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
+import { KeranjangItem } from '../../models/keranjang-item.model';
+import { Pelanggan } from '../../models/pelanggan.model';
 import { KeranjangService } from '../../services/keranjang.service';
 import { TransaksiService } from '../../services/transaksi.service';
-import { KeranjangItem } from '../../models/keranjang-item.model';
+
+// Data pelanggan terakhir disimpan supaya tidak perlu mengetik ulang saat demo
+const PELANGGAN_KEY = 'simobile-pelanggan';
 
 @Component({
   selector: 'app-keranjang',
@@ -18,14 +23,25 @@ export class KeranjangPage implements OnInit {
   total: number = 0;
   // BehaviorSubject agar status tombol checkout ikut berubah di app zoneless
   saving$ = new BehaviorSubject<boolean>(false);
+  isSubmitted = false;
+  pelangganForm!: FormGroup;
 
   constructor(
+    private fb: FormBuilder,
     private keranjang: KeranjangService,
     private transaksi: TransaksiService,
     private router: Router,
   ) {}
 
   ngOnInit(): void {
+    this.pelangganForm = this.fb.group({
+      nama: ['', [Validators.required]],
+      // opsional, tapi kalau diisi harus berupa nomor telepon yang wajar
+      telepon: ['', [Validators.pattern(/^[0-9+()\s-]{6,20}$/)]],
+      alamat: [''],
+    });
+
+    this.muatPelanggan();
     this.refresh();
   }
 
@@ -54,17 +70,29 @@ export class KeranjangPage implements OnInit {
   }
 
   konfirmasi(): void {
+    this.isSubmitted = true;
+
     if (this.items.length === 0 || this.saving$.value) {
       return;
     }
+
+    // Form pelanggan wajib valid sebelum transaksi dikirim
+    if (this.pelangganForm.invalid) {
+      this.pelangganForm.markAllAsTouched();
+      return;
+    }
+
+    const pelanggan = this.bacaPelanggan();
     this.saving$.next(true);
 
     // ← sekarang di-subscribe, POST dikirim ke server
-    this.transaksi.simpan(this.items, this.total).subscribe({
+    this.transaksi.simpan(this.items, this.total, pelanggan).subscribe({
       next: (tr) => {
+        this.simpanPelanggan(pelanggan);
         this.keranjang.kosongkan();
         this.refresh();
         this.saving$.next(false);
+        this.isSubmitted = false;
         // ← redirect ke detail transaksi dengan ID baru dari server
         this.router.navigate(['/tabs/detail-transaksi', tr.id]);
       },
@@ -81,5 +109,45 @@ export class KeranjangPage implements OnInit {
     this.router.navigate([
       '/tabs/riwayat-transaksi'
     ]);*/
+  }
+
+  // Mengambil isi form menjadi objek pelanggan (nested JSON)
+  private bacaPelanggan(): Pelanggan {
+    const nilai = this.pelangganForm.value;
+    const pelanggan: Pelanggan = { nama: String(nilai.nama ?? '').trim() };
+
+    const telepon = String(nilai.telepon ?? '').trim();
+    if (telepon) {
+      pelanggan.telepon = telepon;
+    }
+
+    const alamat = String(nilai.alamat ?? '').trim();
+    if (alamat) {
+      pelanggan.alamat = alamat;
+    }
+
+    return pelanggan;
+  }
+
+  private muatPelanggan(): void {
+    const raw = localStorage.getItem(PELANGGAN_KEY);
+    if (!raw) {
+      return;
+    }
+
+    try {
+      const data = JSON.parse(raw) as Pelanggan;
+      this.pelangganForm.patchValue({
+        nama: data.nama ?? '',
+        telepon: data.telepon ?? '',
+        alamat: data.alamat ?? '',
+      });
+    } catch {
+      localStorage.removeItem(PELANGGAN_KEY);
+    }
+  }
+
+  private simpanPelanggan(pelanggan: Pelanggan): void {
+    localStorage.setItem(PELANGGAN_KEY, JSON.stringify(pelanggan));
   }
 }

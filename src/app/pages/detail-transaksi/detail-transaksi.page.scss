@@ -1,14 +1,15 @@
 .info-card {
   margin-top: 16px;
+}
 
-  .info-baris {
-    display: flex;
-    justify-content: space-between;
-    padding: 6px 0;
+.info-baris {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
 
-    span {
-      color: var(--ion-color-medium);
-    }
+  span {
+    color: var(--ion-color-medium);
   }
 }
 

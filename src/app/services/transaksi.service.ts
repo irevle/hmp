@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { KeranjangItem } from '../models/keranjang-item.model';
+import { Pelanggan } from '../models/pelanggan.model';
 import { Transaksi } from '../models/transaksi.model';
 import { TransaksiItem } from '../models/transaksi-item.model';
 import { ApiService } from './api.service';
@@ -17,11 +18,16 @@ export class TransaksiService {
     return this.api.get<Transaksi>(`/transaksi/${id}`);
   }
 
-  simpan(items: KeranjangItem[], total: number): Observable<Transaksi> {
+  simpan(
+    items: KeranjangItem[],
+    total: number,
+    pelanggan: Pelanggan,
+  ): Observable<Transaksi> {
     return this.api.post<Transaksi>('/transaksi', {
       tanggal: new Date().toISOString(),
       total,
-      pelanggan: { nama: 'Pelanggan' },
+      // nested JSON: objek pelanggan dikirim apa adanya ke server
+      pelanggan,
       items: items.map((item) => this.buatItem(item)),
     });
   }
