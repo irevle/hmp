@@ -1,8 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { Transaksi } from '../../models/transaksi.model';
+import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, Subscription } from 'rxjs';
+
+import { Transaksi } from '../../models/transaksi.model';
 import { TransaksiService } from '../../services/transaksi.service';
-import { Subscription } from 'rxjs';
+
+interface DetailTransaksiState {
+  memuat: boolean;
+  error: boolean;
+  transaksi?: Transaksi;
+}
 
 @Component({
   selector: 'app-detail-transaksi',
@@ -10,10 +17,13 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./detail-transaksi.page.scss'],
   standalone: false,
 })
-export class DetailTransaksiPage{
-  transaksi?: Transaksi;
-  isLoading: boolean = false;
-  isError: boolean = false;
+export class DetailTransaksiPage {
+  // Aplikasi zoneless: state dikirim lewat BehaviorSubject + async pipe
+  state$ = new BehaviorSubject<DetailTransaksiState>({
+    memuat: true,
+    error: false,
+  });
+
   private bacaan?: Subscription;
 
   constructor(
@@ -23,24 +33,25 @@ export class DetailTransaksiPage{
 
   ionViewDidEnter() {
     this.bacaan?.unsubscribe();
-    this.transaksi = undefined;
-    this.isLoading = true;
-    this.isError = false;
+    this.state$.next({ memuat: true, error: false, transaksi: undefined });
+
     const id = Number(this.route.snapshot.paramMap.get('id'));
+    if (!Number.isFinite(id)) {
+      this.state$.next({ memuat: false, error: true });
+      return;
+    }
+
     this.bacaan = this.transaksiSvc.getById(id).subscribe({
       next: (data) => {
-        this.transaksi = data;
-        this.isLoading = false;
+        this.state$.next({ memuat: false, error: false, transaksi: data });
       },
       error: () => {
-        this.isError = true;
-        this.isLoading = false;
+        this.state$.next({ memuat: false, error: true });
       },
     });
   }
 
-  jumlahItem(): number {
-    if (!this.transaksi) return 0;
-    return this.transaksi.items.reduce((total, item) => total + item.jumlah, 0);
+  jumlahItem(t: Transaksi): number {
+    return t.items.reduce((total, item) => total + item.jumlah, 0);
   }
 }

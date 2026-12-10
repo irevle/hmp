@@ -3,81 +3,84 @@
 </app-custom-header>
 
 <ion-content>
-  <!-- Loading -->
-  <div class="ion-text-center ion-padding" *ngIf="isLoading">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Memuat detail transaksi...</p>
-  </div>
-
-  <!-- Error -->
-  <div class="ion-text-center ion-padding" *ngIf="isError && !isLoading">
-    <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
-    <p>Gagal memuat transaksi.</p>
-  </div>
-
-  <!-- Data Transaksi Ditemukan -->
-  <ng-container *ngIf="transaksi as t">
-    <!-- ringkasan info transaksi -->
-    <ion-card class="info-card">
-      <ion-card-content>
-        <div class="info-baris">
-          <span>No. Transaksi</span>
-          <strong>#{{ t.id }}</strong>
-        </div>
-        <div class="info-baris">
-          <span>Waktu</span>
-          <strong>{{ t.tanggal | date:'d MMM yyyy, HH:mm' }}</strong>
-        </div>
-        <div class="info-baris">
-          <span>Jumlah Barang</span>
-          <strong>{{ jumlahItem() }}</strong>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Data Pelanggan (Nested JSON) -->
-    <h2 class="judul ion-padding-horizontal">Data Pelanggan</h2>
-    <ion-card>
-      <ion-card-content>
-        <div class="info-baris">
-          <span>Nama</span>
-          <strong>{{ t.pelanggan.nama }}</strong>
-        </div>
-        <div class="info-baris" *ngIf="t.pelanggan.telepon">
-          <span>Telepon</span>
-          <strong>{{ t.pelanggan.telepon }}</strong>
-        </div>
-        <div class="info-baris" *ngIf="t.pelanggan.alamat">
-          <span>Alamat</span>
-          <strong>{{ t.pelanggan.alamat }}</strong>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- item yang dibeli -->
-    <h2 class="judul ion-padding-horizontal">Item Dibeli</h2>
-    <ion-list lines="full">
-      <ion-item *ngFor="let item of t.items">
-        <ion-label>
-          <h2>{{ item.nama }}</h2>
-          <p>{{ item.jumlah }} x Rp{{ item.hargaJual | number }}</p>
-        </ion-label>
-        <ion-badge slot="end" color="medium">
-          Rp{{ item.subtotal | number }}
-        </ion-badge>
-      </ion-item>
-    </ion-list>
-
-    <!-- total -->
-    <div class="total-baris ion-padding">
-      <span>Total Belanja</span>
-      <strong>Rp{{ t.total | number }}</strong>
+  <ng-container *ngIf="state$ | async as s">
+    <!-- Loading -->
+    <div class="ion-text-center ion-padding" *ngIf="s.memuat">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Memuat detail transaksi...</p>
     </div>
-  </ng-container>
 
-  <!-- Tidak ditemukan -->
-  <ng-container *ngIf="!isLoading && !isError && !transaksi">
-    <app-empty-state icon="alert-circle-outline" pesan="Transaksi tidak ditemukan">
-    </app-empty-state>
+    <!-- Error -->
+    <div class="ion-text-center ion-padding" *ngIf="s.error && !s.memuat">
+      <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
+      <p>Gagal memuat transaksi.</p>
+      <ion-button (click)="ionViewDidEnter()">Coba Lagi</ion-button>
+    </div>
+
+    <!-- Data Transaksi Ditemukan -->
+    <ng-container *ngIf="s.transaksi as t">
+      <!-- ringkasan info transaksi -->
+      <ion-card class="info-card">
+        <ion-card-content>
+          <div class="info-baris">
+            <span>No. Transaksi</span>
+            <strong>#{{ t.id }}</strong>
+          </div>
+          <div class="info-baris">
+            <span>Waktu</span>
+            <strong>{{ t.tanggal | date:'d MMM yyyy, HH:mm' }}</strong>
+          </div>
+          <div class="info-baris">
+            <span>Jumlah Barang</span>
+            <strong>{{ jumlahItem(t) }}</strong>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Data Pelanggan (Nested JSON) -->
+      <h2 class="judul ion-padding-horizontal">Data Pelanggan</h2>
+      <ion-card>
+        <ion-card-content>
+          <div class="info-baris">
+            <span>Nama</span>
+            <strong>{{ t.pelanggan.nama }}</strong>
+          </div>
+          <div class="info-baris" *ngIf="t.pelanggan.telepon">
+            <span>Telepon</span>
+            <strong>{{ t.pelanggan.telepon }}</strong>
+          </div>
+          <div class="info-baris" *ngIf="t.pelanggan.alamat">
+            <span>Alamat</span>
+            <strong>{{ t.pelanggan.alamat }}</strong>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- item yang dibeli -->
+      <h2 class="judul ion-padding-horizontal">Item Dibeli</h2>
+      <ion-list lines="full">
+        <ion-item *ngFor="let item of t.items">
+          <ion-label>
+            <h2>{{ item.nama }}</h2>
+            <p>{{ item.jumlah }} x Rp{{ item.hargaJual | number }}</p>
+          </ion-label>
+          <ion-badge slot="end" color="medium">
+            Rp{{ item.subtotal | number }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+
+      <!-- total -->
+      <div class="total-baris ion-padding">
+        <span>Total Belanja</span>
+        <strong>Rp{{ t.total | number }}</strong>
+      </div>
+    </ng-container>
+
+    <!-- Tidak ditemukan -->
+    <ng-container *ngIf="!s.memuat && !s.error && !s.transaksi">
+      <app-empty-state icon="alert-circle-outline" pesan="Transaksi tidak ditemukan">
+      </app-empty-state>
+    </ng-container>
   </ng-container>
 </ion-content>

@@ -17,12 +17,21 @@
   <!-- Searchbar Real-time (memanggil method onSearch) -->
   <ion-searchbar placeholder="Cari produk..." [(ngModel)]="keyword" (ionInput)="onSearch($event)" [debounce]="200">
   </ion-searchbar>
+
+  <div class="cache-banner" *ngIf="dariCache && (status$ | async) === 'siap'">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <span>Data terakhir, belum tersinkron. Perubahan dari server akan muncul saat online.</span>
+  </div>
+
 <ion-spinner *ngIf="(status$ | async) === 'memuat'"
   aria-label="Memuat produk"></ion-spinner>
 
 <div *ngIf="(status$ | async) === 'gagal'" class="ion-padding">
-  <p>Daftar produk gagal dimuat.</p>
+  <p>{{ pesanError }}</p>
   <ion-button (click)="loadProduk()">Coba Lagi</ion-button>
+  <ion-button fill="outline" href="/offline.html">
+    Buka Halaman Offline
+  </ion-button>
 </div>
   <!-- List Produk -->
   <ion-list *ngIf="(status$ | async) === 'siap'" >

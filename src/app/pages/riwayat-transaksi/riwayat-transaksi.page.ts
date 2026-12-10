@@ -1,9 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 import { Transaksi } from '../../models/transaksi.model';
 import { TransaksiService } from '../../services/transaksi.service';
+
+interface RiwayatState {
+  memuat: boolean;
+  error: boolean;
+  daftar: Transaksi[];
+}
 
 @Component({
   selector: 'app-riwayat-transaksi',
@@ -11,11 +17,14 @@ import { TransaksiService } from '../../services/transaksi.service';
   styleUrls: ['./riwayat-transaksi.page.scss'],
   standalone: false,
 })
-export class RiwayatTransaksiPage implements OnInit {
+export class RiwayatTransaksiPage {
+  // Aplikasi zoneless: state dikirim lewat BehaviorSubject + async pipe
+  state$ = new BehaviorSubject<RiwayatState>({
+    memuat: true,
+    error: false,
+    daftar: [],
+  });
 
-  daftarTransaksi: Transaksi[] = [];
-  isLoading: boolean = false;
-  isError: boolean = false;
   private bacaan?: Subscription;
 
   constructor(
@@ -23,41 +32,33 @@ export class RiwayatTransaksiPage implements OnInit {
     private transaksiSvc: TransaksiService,
   ) {}
 
-  ngOnInit(): void {
-    this.load();
-  }
-
   ionViewDidEnter(): void {
     this.load();
   }
 
   load(): void {
     this.bacaan?.unsubscribe();
-    this.isLoading = true;
-    this.isError = false;
+    this.state$.next({ memuat: true, error: false, daftar: [] });
+
     this.bacaan = this.transaksiSvc.getAll().subscribe({
       next: (data) => {
-        this.daftarTransaksi = [...data].reverse();
-        this.isLoading = false;
+        this.state$.next({
+          memuat: false,
+          error: false,
+          daftar: [...data].reverse(),
+        });
       },
       error: () => {
-        this.isError = true;
-        this.isLoading = false;
+        this.state$.next({ memuat: false, error: true, daftar: [] });
       },
     });
   }
 
   jumlahItem(t: Transaksi): number {
-    return t.items.reduce(
-      (total, item) => total + item.jumlah,
-      0
-    );
+    return t.items.reduce((total, item) => total + item.jumlah, 0);
   }
 
   lihatDetail(t: Transaksi): void {
-    this.router.navigate([
-      '/tabs/detail-transaksi',
-      t.id
-    ]);
+    this.router.navigate(['/tabs/detail-transaksi', t.id]);
   }
 }

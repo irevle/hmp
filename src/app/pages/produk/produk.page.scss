@@ -1,0 +1,9 @@
+.cache-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  background: var(--ion-color-warning);
+  color: var(--ion-color-warning-contrast);
+}
