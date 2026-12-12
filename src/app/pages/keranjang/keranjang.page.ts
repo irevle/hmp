@@ -36,9 +36,8 @@ export class KeranjangPage implements OnInit {
   ngOnInit(): void {
     this.pelangganForm = this.fb.group({
       nama: ['', [Validators.required]],
-      // opsional, tapi kalau diisi harus berupa nomor telepon yang wajar
-      telepon: ['', [Validators.pattern(/^[0-9+()\s-]{6,20}$/)]],
-      alamat: [''],
+      telepon: ['', [Validators.required, Validators.pattern(/^[0-9+()\s-]{6,20}$/)]],
+      alamat: ['', [Validators.required]],
     });
 
     this.muatPelanggan();

@@ -182,7 +182,7 @@ Menu **Logout** hanya menampilkan dialog konfirmasi.
 
 **Tambah/Edit Produk**: form reaktif dengan validasi, ambil foto lewat Capacitor Camera atau pilih dari galeri, dan fallback ke gambar default. Data dikirim ke API dengan `POST` atau `PUT`.
 
-**Keranjang**: daftar item, ubah jumlah, hapus item, total otomatis, form **Data Pelanggan** (nama wajib, telepon dan alamat opsional dengan validasi), lalu **Konfirmasi Transaksi**. Keranjang bertahan di Local Storage (`simobile-keranjang`), dan data pelanggan terakhir diingat (`simobile-pelanggan`).
+**Keranjang**: daftar item, ubah jumlah, hapus item, total otomatis, form **Data Pelanggan** (nama, telepon, dan alamat wajib diisi, format telepon divalidasi), lalu **Konfirmasi Transaksi**. Keranjang bertahan di Local Storage (`simobile-keranjang`), dan data pelanggan terakhir diingat (`simobile-pelanggan`).
 
 **Detail Transaksi**: ringkasan transaksi, kartu **Data Pelanggan** dari nested JSON, daftar item yang dibeli, dan total.
 

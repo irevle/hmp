@@ -5,6 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 
 import { EditProdukPageRoutingModule } from './edit-produk-routing.module';
+import { ComponentsModule } from '../../components/components.module';
 
 import { EditProdukPage } from './edit-produk.page';
 
@@ -14,7 +15,8 @@ import { EditProdukPage } from './edit-produk.page';
     FormsModule,
     ReactiveFormsModule,
     IonicModule,
-    EditProdukPageRoutingModule
+    EditProdukPageRoutingModule,
+    ComponentsModule
   ],
   declarations: [EditProdukPage]
 })

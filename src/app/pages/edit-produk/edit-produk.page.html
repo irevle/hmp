@@ -1,8 +1,9 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Edit Produk</ion-title>
-  </ion-toolbar>
-</ion-header>
+<app-custom-header
+  title="Edit Produk"
+  [showMenuButton]="false"
+  [showBackButton]="true"
+  defaultBackHref="/tabs/produk">
+</app-custom-header>
 
 <ion-content class="ion-padding">
   <p *ngIf="editor.pesan" role="alert">{{ editor.pesan }}</p>

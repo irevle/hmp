@@ -55,18 +55,26 @@
       </ion-note>
 
       <ion-item>
-        <ion-label position="stacked">Telepon (Opsional)</ion-label>
+        <ion-label position="stacked">Telepon *</ion-label>
         <ion-input type="tel" formControlName="telepon" placeholder="08xxxxxxxxxx"></ion-input>
       </ion-item>
+      <ion-note color="danger"
+        *ngIf="(pelangganForm.get('telepon')?.touched || isSubmitted) && pelangganForm.get('telepon')?.hasError('required')">
+        Telepon wajib diisi.
+      </ion-note>
       <ion-note color="danger"
         *ngIf="(pelangganForm.get('telepon')?.touched || isSubmitted) && pelangganForm.get('telepon')?.hasError('pattern')">
         Format telepon tidak valid (6-20 digit, boleh +, -, spasi).
       </ion-note>
 
       <ion-item>
-        <ion-label position="stacked">Alamat (Opsional)</ion-label>
+        <ion-label position="stacked">Alamat *</ion-label>
         <ion-input formControlName="alamat" placeholder="Alamat pengiriman"></ion-input>
       </ion-item>
+      <ion-note color="danger"
+        *ngIf="(pelangganForm.get('alamat')?.touched || isSubmitted) && pelangganForm.get('alamat')?.hasError('required')">
+        Alamat wajib diisi.
+      </ion-note>
     </form>
 
     <!-- total -->

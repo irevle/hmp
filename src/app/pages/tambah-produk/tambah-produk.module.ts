@@ -5,6 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 
 import { TambahProdukPageRoutingModule } from './tambah-produk-routing.module';
+import { ComponentsModule } from '../../components/components.module';
 
 import { TambahProdukPage } from './tambah-produk.page';
 
@@ -14,7 +15,8 @@ import { TambahProdukPage } from './tambah-produk.page';
     FormsModule,
     ReactiveFormsModule,
     IonicModule,
-    TambahProdukPageRoutingModule
+    TambahProdukPageRoutingModule,
+    ComponentsModule
   ],
   declarations: [TambahProdukPage]
 })
