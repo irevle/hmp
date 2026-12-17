@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
@@ -31,6 +31,7 @@ export class KeranjangPage implements OnInit {
     private keranjang: KeranjangService,
     private transaksi: TransaksiService,
     private router: Router,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -51,6 +52,7 @@ export class KeranjangPage implements OnInit {
   refresh(): void {
     this.items = this.keranjang.getItems();
     this.total = this.keranjang.getTotal();
+    this.cdr.markForCheck();
   }
 
   tambahQty(id: number): void {
@@ -97,6 +99,7 @@ export class KeranjangPage implements OnInit {
       },
       error: () => {
         this.saving$.next(false);
+        this.cdr.markForCheck();
         // error sudah dihandle oleh error interceptor (toast otomatis)
       }
     });
