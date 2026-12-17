@@ -21,7 +21,6 @@ interface DashboardState {
   standalone: false,
 })
 export class DashboardPage {
-  // Aplikasi tanpa zone.js: state dikirim lewat BehaviorSubject + async pipe
   state$ = new BehaviorSubject<DashboardState>({
     memuat: true,
     pesanError: '',
